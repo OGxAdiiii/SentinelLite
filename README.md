@@ -103,3 +103,7 @@ See [Standards mapping](docs/STANDARDS_MAPPING.md), [Threat model](docs/THREAT_M
 
 ## Portfolio notes
 Add your own name, screenshots, test evidence, and a short demonstration recording after reviewing the implementation. Do not claim production deployment, regulatory compliance, or detection coverage that has not been tested.
+
+
+## Project ownership and AI assistance
+Project owner and maintainer: **Adi**. ChatGPT (an AI assistant developed by OpenAI) assisted with drafting and development. This is an independently maintained educational project; OpenAI is not a co-owner, sponsor, maintainer, or endorser. See [AI assistance and attribution](docs/AI_ASSISTANCE.md).
