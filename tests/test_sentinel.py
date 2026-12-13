@@ -12,6 +12,12 @@ class SentinelLiteTests(unittest.TestCase):
         line = "Dec 13 10:01:00 labhost sshd[101]: Accepted publickey for analyst from 203.0.113.10 port 5001 ssh2"
         self.assertEqual(parse_line(line, 2)["event_type"], "ssh_successful_login")
 
+    def test_parse_sudo_command(self):
+        line = "Dec 13 10:04:00 labhost sudo: analyst : TTY=pts/0 ; PWD=/home/analyst ; USER=root ; COMMAND=/usr/bin/systemctl status ssh"
+        event = parse_line(line, 3)
+        self.assertEqual(event["event_type"], "sudo_command")
+        self.assertIn("systemctl", event["command"])
+
     def test_threshold_alert(self):
         lines = [f"Dec 13 10:0{i}:00 labhost sshd[10{i}]: Failed password for admin from 203.0.113.10 port 5000 ssh2" for i in range(5)]
         report = analyse_lines(lines, threshold=5)
@@ -24,6 +30,14 @@ class SentinelLiteTests(unittest.TestCase):
         lines.append("Dec 13 10:03:00 labhost sshd[103]: Accepted password for analyst from 203.0.113.20 port 5000 ssh2")
         report = analyse_lines(lines, threshold=5)
         self.assertTrue(any(a["rule_id"] == "SL-SSH-002" for a in report["alerts"]))
+
+    def test_success_before_failures_is_not_correlated(self):
+        lines = [
+            "Dec 13 10:00:00 labhost sshd[100]: Accepted password for analyst from 203.0.113.20 port 5000 ssh2",
+            "Dec 13 10:01:00 labhost sshd[101]: Failed password for admin from 203.0.113.20 port 5000 ssh2",
+        ]
+        report = analyse_lines(lines, threshold=5)
+        self.assertFalse(any(a["rule_id"] == "SL-SSH-002" for a in report["alerts"]))
 
     def test_unrecognized_line_ignored(self):
         self.assertIsNone(parse_line("not a syslog record", 1))

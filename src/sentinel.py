@@ -12,7 +12,7 @@ from pathlib import Path
 FAILED_RE = re.compile(r"Failed password for (?:invalid user )?(?P<user>\S+) from (?P<ip>\S+) port \d+")
 PAM_FAILURE_RE = re.compile(r"authentication failure;.*?rhost=(?P<ip>\S+)")
 SUCCESS_RE = re.compile(r"Accepted (?:password|publickey) for (?P<user>\S+) from (?P<ip>\S+) port \d+")
-SUDO_RE = re.compile(r"sudo:\s+(?P<user>\S+)\s*:\s+.*?COMMAND=(?P<command>.+)")
+SUDO_RE = re.compile(r"(?P<user>\S+)\s*:\s+.*?COMMAND=(?P<command>.+)")
 SYSLOG_RE = re.compile(r"^(?P<timestamp>[A-Z][a-z]{2}\s+\d{1,2}\s+[0-9:]{8})\s+(?P<host>\S+)\s+(?P<process>[^:\[]+)(?:\[\d+\])?:\s+(?P<message>.*)$")
 
 def parse_line(line: str, line_number: int) -> dict | None:
@@ -30,9 +30,10 @@ def parse_line(line: str, line_number: int) -> dict | None:
     success = SUCCESS_RE.search(message)
     if success:
         return {**common, "event_type": "ssh_successful_login", "username": success.group("user"), "source_ip": success.group("ip")}
-    sudo = SUDO_RE.search(message)
-    if sudo:
-        return {**common, "event_type": "sudo_command", "username": sudo.group("user"), "command": sudo.group("command")[:300]}
+    if match.group("process").strip() == "sudo":
+        sudo = SUDO_RE.search(message)
+        if sudo:
+            return {**common, "event_type": "sudo_command", "username": sudo.group("user"), "command": sudo.group("command")[:300]}
     return None
 
 def analyse_lines(lines: list[str], threshold: int = 5) -> dict:
@@ -61,12 +62,14 @@ def analyse_lines(lines: list[str], threshold: int = 5) -> dict:
                 "mitre_attack": ["T1110"],
                 "recommended_action": "Validate source and account context; review surrounding logs. Do not block automatically."
             })
-        if successful_by_ip.get(ip):
+        later_successes = [event for event in successful_by_ip.get(ip, [])
+                           if event["line_number"] > failures[0]["line_number"]]
+        if later_successes:
             alerts.append({
                 "rule_id": "SL-SSH-002", "severity": "MEDIUM",
-                "title": "Successful login observed from an IP with prior failures",
+                "title": "Successful login observed after authentication failures",
                 "source_ip": ip, "observed_failures": len(failures),
-                "successful_logins": len(successful_by_ip[ip]), "mitre_attack": ["T1110"],
+                "successful_logins": len(later_successes), "mitre_attack": ["T1110"],
                 "recommended_action": "Check whether successful authentication was expected; correlate with account, device, and change records."
             })
     counts = Counter(event["event_type"] for event in events)
@@ -80,6 +83,7 @@ def analyse_lines(lines: list[str], threshold: int = 5) -> dict:
             "Offline log triage, not continuous endpoint monitoring.",
             "A threshold match is an investigative lead, not proof of compromise.",
             "Events are counted across the supplied file; this version does not enforce a time window.",
+            "Correlation uses file order; it does not independently validate timestamps or clock skew.",
             "Coverage depends on host logging configuration, retention, and file permissions."
         ]
     }
