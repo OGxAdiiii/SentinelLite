@@ -1,5 +1,5 @@
 import unittest
-from src.sentinel import analyse_lines, parse_line
+from sentinel import analyse_lines, parse_line
 
 class SentinelLiteTests(unittest.TestCase):
     def test_parse_failed_ssh_login(self):

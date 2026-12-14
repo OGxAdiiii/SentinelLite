@@ -1,36 +1,31 @@
 # Test Plan
 
 ## Objective
-Verify supported authentication records are parsed consistently, detection thresholds behave as expected, and invalid configuration is rejected.
+Verify platform normalization, detection logic, safe failure handling, offline analysis and report output using synthetic fixtures.
 
-## Automated test cases
-| Test | Expected result |
-|---|---|
-| Parse failed SSH login | Event includes type and source IP |
-| Parse successful SSH login | Successful event is normalized |
-| Five failures from one IP | SL-SSH-001 High alert |
-| Successful login from IP with failures | SL-SSH-002 Medium alert |
-| Unrecognized line | Safely ignored |
-| Threshold below two | ValueError / CLI argument rejection |
+## Automated cases
+- Legacy Linux regression tests.
+- SSH failed/successful login, PAM failure and sudo parsing.
+- Windows Event ID 4625 normalization.
+- Repeated failures inside and outside the configured time window.
+- Successful login after repeated failures.
+- Windows account creation, privileged group membership and Security log clearing.
+- Selected suspicious process indicator.
+- Invalid threshold and correlation window.
+- Missing input file and JSON report round trip.
+- Linux and Windows fixture-to-report integration.
 
 ## Run
 ```bash
-python3 -m unittest discover -s tests -v
+PYTHONPATH=src python -m unittest discover -s tests -v
+pytest -q
 ```
 
-## Manual demo
-```bash
-python3 src/sentinel.py --log-file samples/auth.log --threshold 5 --output reports/demo-report.json
-python3 -m json.tool reports/demo-report.json | less
-```
+## Manual checks still required
+- Real Windows 10/11 PowerShell Event Log collection.
+- Security log access denied behavior on Windows.
+- Linux permission-denied and rotated log integration.
+- Live-monitor checkpoint restart and rotation behavior.
+- Windows event localization and XML field extraction.
 
-## Acceptance criteria
-- Tests pass on supported Python version.
-- Sample produces a high-severity repeated-authentication-failure alert.
-- Successful login from the same sample IP is correlated.
-- Source sample is unchanged.
-- Report output is valid JSON.
-- No network connections or privileged actions are performed.
-
-## Evidence to retain
-Capture terminal output for test and sample analysis. Use synthetic logs only in screenshots or public documentation.
+All automated tests use synthetic records. Do not use production logs or real credentials in tests.

@@ -1,109 +1,79 @@
-# SentinelLite
-### Linux Host Security Monitoring & Threat Detection
+# SentinelLite 2.0
+### Cross-platform endpoint security log analysis
 
-**Status:** Initial local prototype · **Version:** 0.1.0 · **Platform:** Linux
+**Version:** 2.0.0 · **Status:** Development release · **Platforms:** Linux and Windows
 
-SentinelLite is a small, read-only Python tool for analysing Linux authentication logs, identifying selected suspicious authentication patterns, and generating structured JSON findings for analyst review.
+SentinelLite is a read-only Python application for collecting or analyzing selected endpoint security events, normalizing them into a shared event schema, applying transparent detection rules, and producing local JSON reports for analyst review.
 
-> **Scope:** Educational portfolio project and log-triage prototype. It is not a production SIEM, EDR, intrusion-prevention system, compliance certification, or proof that a host is secure.
+> Educational SOC/Blue Team portfolio project. It is not a production SIEM, EDR, antivirus, intrusion-prevention system, compliance certification, or proof that a host is secure.
 
-## Why this project exists
-SOC analysts collect events, identify suspicious patterns, triage alerts, preserve evidence, and document recommended next steps. SentinelLite demonstrates that workflow on Linux authentication logs using transparent detection rules.
+## Features implemented
+- Linux syslog-style SSH failed/successful login, PAM failure and sudo parsing.
+- Linux sources: `/var/log/auth.log`, `/var/log/secure`, or an explicitly supplied file.
+- Windows Security Event Log collection through PowerShell `Get-WinEvent`.
+- Windows exported JSON analysis using Security Event IDs 4624, 4625, 4634, 4648, 4672, 4688, 4697, 4720, 4722, 4725, 4726, 4732 and 1102.
+- Shared event schema and time-window-aware authentication correlation.
+- Eight documented detection identifiers with JSON and human-readable report output.
+- Offline analysis on Linux and Windows-exported event fixtures.
+- Linux file monitor with offset checkpoint, truncation/rotation detection and graceful Ctrl+C.
+- Standard-library runtime; pytest is an optional development dependency.
 
-## Current capabilities
-- Parse selected SSH and PAM authentication events from syslog-style records.
-- Count failed authentication events by source IP.
-- Alert when a configurable threshold is reached.
-- Flag a successful login from an IP that also has failures in the supplied file.
-- Record selected sudo command events as context.
-- Export events, findings, severity, rule identifiers, and limitations to JSON.
-- Run automated tests using Python's standard library.
-
-## Detection rules
-| Rule | Logic | Severity | ATT&CK reference |
-|---|---|---|---|
-| SL-SSH-001 | Failed SSH/PAM authentication events from one IP meet threshold | High | T1110 |
-| SL-SSH-002 | A successful SSH login shares a source IP with failed attempts | Medium | T1110 |
-
-A detection is an investigative lead, not a verdict. NAT, shared networks, test activity, log duplication, and incomplete logs can affect results.
-
-## Requirements
-- Linux with Python 3.10+ (developed on Python 3.12)
-- Git for version history
-- No third-party Python packages
-
-## Quick start
+## Quick start (Linux Mint / Ubuntu)
 From the repository root:
 ```bash
-python3 src/sentinel.py --log-file samples/auth.log --threshold 5
-```
-Default report: `reports/sentinel-report.json`.
-
-Choose a report path:
-```bash
-python3 src/sentinel.py --log-file samples/auth.log --threshold 5 --output reports/lab-run.json
+PYTHONPATH=src python3 -m sentinel status
+PYTHONPATH=src python3 -m sentinel rules list
+PYTHONPATH=src python3 -m sentinel analyze --input samples/auth.log --output /tmp/sentinel-linux.json
+PYTHONPATH=src python3 -m sentinel analyze --input samples/windows/security.json --output /tmp/sentinel-windows.json
+PYTHONPATH=src python3 -m sentinel report --input /tmp/sentinel-windows.json
 ```
 
-Analyse the real host log only when authorized and readable:
+Legacy 0.1 commands remain available:
 ```bash
-python3 src/sentinel.py --log-file /var/log/auth.log
-```
-If access is denied, use an approved copy or request an export. Do not weaken log permissions or run with elevated privileges just to bypass access controls.
-
-## Run tests
-```bash
+python3 src/sentinel.py --log-file samples/auth.log --threshold 5 --output /tmp/sentinel-legacy.json
 python3 -m unittest discover -s tests -v
 ```
 
-## Architecture
-```mermaid
-flowchart TD
-    A[Authorized auth.log input] --> B[Read-only collector]
-    B --> C[Syslog parser]
-    C --> D[Event normalization]
-    D --> E[Detection rules]
-    E --> F{Rule matched?}
-    F -->|Yes| G[Severity and context]
-    F -->|No| H[Retain event in report]
-    G --> I[JSON report]
-    H --> I
-    I --> J[Analyst triage and documentation]
+## Collection and monitoring
+One local collection pass:
+```bash
+PYTHONPATH=src python3 -m sentinel collect --once
 ```
+Linux live monitoring:
+```bash
+PYTHONPATH=src python3 -m sentinel monitor --input /var/log/auth.log
+```
+Monitoring stores an offset checkpoint in `reports/.sentinel-checkpoint.json`. It does not yet implement a Windows live subscription or persist a rolling detection window across process restarts.
 
-## Repository map
-- `src/`: application code
-- `tests/`: automated unit tests
-- `samples/`: synthetic training logs only
-- `docs/`: design, risk, standards mapping, and response procedure
-- `reports/`: generated local reports; report JSON is excluded from Git by default
+## Configuration
+Edit `config/sentinel.toml`. Defaults: threshold 5, correlation window 10 minutes, monitor interval 5 seconds. No external runtime packages are required.
 
-## Security and privacy
-- Source logs are opened read-only.
-- The tool does not execute commands found in logs.
-- The tool does not block IP addresses, change firewall rules, or modify accounts.
-- Real logs may contain usernames, IP addresses, hostnames, and other personal or operational data. Keep real reports local and do not commit them.
-- Sample IP addresses use documentation-only ranges (RFC 5737).
+## Detection rules
+See [docs/DETECTION_RULES.md](docs/DETECTION_RULES.md). Alerts are leads requiring analyst validation. A rule match is not proof of compromise.
 
-## Known limitations
-- Offline analysis only; no live tailing or agent service.
-- Syslog-style text format only; journald export and JSON logs are not yet supported.
-- No enforced time-window correlation in version 0.1.0.
-- No geo-IP, reputation lookups, threat intelligence, dashboard, or automated containment.
-- Rule matches require human validation.
+## Security
+- Read-only collection; no firewall, account, service or audit-policy changes.
+- No credentials or authentication secrets are collected intentionally.
+- Log content is untrusted input and is never executed.
+- Real logs and reports can contain personal or operational data. Keep them local and out of Git.
+- Do not weaken permissions to bypass log access restrictions.
 
-## Roadmap
-1. Improve parser coverage and add malformed/rotated log tests.
-2. Add time-window correlation and deduplication.
-3. Add journald export support without requiring root.
-4. Add analyst case notes and evidence hashes.
-5. Add optional dashboard only after detection quality is tested.
+## Current limitations
+- Windows live monitoring is not implemented; Windows collection is one-shot.
+- Linux journald API collection is not implemented; analyze exported syslog text.
+- Windows EventData fields are parsed from event XML where available; rendered-message fallback remains best-effort and locale-sensitive.
+- Windows 4688 process visibility depends on audit policy and available event fields.
+- No persistent database, dashboard, network transmission, automatic response or production hardening.
+- Full release acceptance criteria are not yet met. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
-## Standards references
-See [Standards mapping](docs/STANDARDS_MAPPING.md), [Threat model](docs/THREAT_MODEL.md), [Incident response procedure](docs/INCIDENT_RESPONSE.md), and [Ethical scope](docs/ETHICAL_SCOPE.md).
+## Synthetic sample reports
+- `reports/demo-report.json`: Linux authentication sample analysis.
+- `reports/windows-demo-report.json`: Windows Security Event fixture analysis.
 
-## Portfolio notes
-Add your own name, screenshots, test evidence, and a short demonstration recording after reviewing the implementation. Do not claim production deployment, regulatory compliance, or detection coverage that has not been tested.
+Both reports use synthetic events and documentation-only IP ranges.
 
+## Documentation
+Architecture, installation, user guide, Windows/Linux setup, rules, testing, security model, troubleshooting, changelog and limitations are in `docs/`.
 
 ## Project ownership and AI assistance
-Project owner and maintainer: **Adi**. ChatGPT (an AI assistant developed by OpenAI) assisted with drafting and development. This is an independently maintained educational project; OpenAI is not a co-owner, sponsor, maintainer, or endorser. See [AI assistance and attribution](docs/AI_ASSISTANCE.md).
+Project owner and maintainer: **Adi**. AI assistance was used for development support. OpenAI is not a co-owner, sponsor, maintainer or endorser. See [docs/AI_ASSISTANCE.md](docs/AI_ASSISTANCE.md).

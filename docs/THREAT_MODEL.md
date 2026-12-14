@@ -1,33 +1,31 @@
-# Threat Model
+# SentinelLite 2.0 Threat Model
 
-## System and security objective
-SentinelLite analyses a local authentication-log file and produces a local report. The objective is to process untrusted log data safely while helping an analyst identify selected suspicious authentication patterns.
+## System objective
+Safely analyze authorized endpoint event records and surface selected suspicious patterns for human validation.
 
 ## Assets
-- Integrity and availability of the Linux host.
-- Confidentiality of authentication logs and generated reports.
-- Integrity of detection code and test fixtures.
-- Accuracy and traceability of findings.
+- Confidentiality of endpoint logs and generated reports.
+- Integrity of source code, rules and evidence references.
+- Availability and integrity of the local host.
+- Accuracy and traceability of detection findings.
 
 ## Trust assumptions
-- Operator is authorized to access the supplied log.
-- OS and Python runtime are trusted.
-- Logs may be malformed, incomplete, duplicated, or contain attacker-controlled content.
-- Report directory is controlled by the local user.
+- Operator is authorized to read the source.
+- OS, Python runtime and PowerShell are trusted.
+- Event records can be malformed, duplicated, incomplete, localized or attacker-controlled.
+- Reports may contain personal and operational data.
 
 ## Threats and mitigations
-| Threat | Potential impact | Mitigation |
-|---|---|---|
-| Malicious strings in logs | Code or command injection | Never execute log content; data-only parsing |
-| Sensitive data in reports | Privacy disclosure | Keep reports local; ignore report JSON in Git |
-| Incomplete or rotated logs | Missed detections | State limitations; validate source and coverage |
-| False positives | Wasted analyst time | Treat alerts as leads; require human validation |
-| False negatives | Suspicious activity not flagged | Document narrow rule coverage and test boundaries |
-| Unauthorized log access | Privacy or policy violation | Require authorization; do not bypass permissions |
-| Source regression | Incorrect findings | Unit tests and Git history |
+| Threat | Mitigation |
+|---|---|
+| Malicious text in logs | Parse as data; never execute event content |
+| Report disclosure | Keep reports local; restrict access; exclude generated JSON from Git |
+| Incomplete audit sources | Report limitations and missing-source errors |
+| Excessive privileges | Read-only collection; do not self-elevate |
+| False positives | Human validation and documented false-positive scenarios |
+| False negatives | Narrow scope and explicit limitations |
+| Malformed exports | Input validation and parser tests |
+| Checkpoint corruption | Validate state; fail safely and allow controlled replay |
 
 ## Out of scope
-Kernel compromise detection, malware analysis, network packet inspection, credential recovery, automated blocking, enterprise SIEM integration, and regulatory compliance assessment.
-
-## Risk statement
-The prototype is low-impact when used on authorized copies of logs, but reports can contain sensitive operational metadata. Treat them as confidential.
+Kernel compromise detection, malware behavior analysis, network packet inspection, credential recovery, automatic containment, enterprise SIEM integration, Windows live subscription and regulatory compliance certification.

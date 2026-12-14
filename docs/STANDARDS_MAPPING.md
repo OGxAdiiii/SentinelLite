@@ -9,7 +9,7 @@ This project is **informed by** selected security framework outcomes. It is not 
 | Govern | Document scope, ownership, and safe-use boundaries | README and ethical scope |
 | Identify | Define monitored asset and log source | Architecture and input selection |
 | Protect | Preserve least privilege; read logs without modifying them | Read-only design and permission handling |
-| Detect | Identify selected authentication anomalies | SL-SSH-001 and SL-SSH-002 |
+| Detect | Identify selected Linux and Windows endpoint event patterns | SL-AUTH-001, SL-AUTH-002 and Windows account/privilege/audit rules |
 | Respond | Provide analyst validation and next steps | Incident response procedure |
 | Recover | Outside current technical scope; record lessons and improve rules | Roadmap and post-incident notes |
 

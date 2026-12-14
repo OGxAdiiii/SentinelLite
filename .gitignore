@@ -5,6 +5,13 @@ venv/
 .env
 .env.*
 *.log
-reports/*.json
+!samples/auth.log
+**/reports/*.json
+!reports/demo-report.json
+!reports/windows-demo-report.json
 !reports/.gitkeep
+.pytest_cache/
+build/
+dist/
+*.egg-info/
 .DS_Store

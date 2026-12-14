@@ -1,0 +1,198 @@
+{
+  "schema_version": "2.0",
+  "generated_at": "2026-12-14T11:05:59.993718+00:00",
+  "tool": "SentinelLite",
+  "version": "2.0.0",
+  "summary": {
+    "recognized_events": 8,
+    "alerts": 3,
+    "threshold": 5,
+    "window_minutes": 10
+  },
+  "alerts": [
+    {
+      "rule_id": "SL-AUTH-001",
+      "severity": "HIGH",
+      "title": "Repeated authentication failures from one source",
+      "source_ip": "203.0.113.50",
+      "observed_failures": 5,
+      "threshold": 5,
+      "window_minutes": 10,
+      "first_observed": "2026-12-13T04:30:00+00:00",
+      "last_observed": "2026-12-13T04:30:59+00:00",
+      "recommended_action": "Validate source, account and network context; review adjacent events. Do not block automatically."
+    },
+    {
+      "rule_id": "SL-AUTH-002",
+      "severity": "MEDIUM",
+      "title": "Successful authentication observed within the correlation window after failures",
+      "source_ip": "203.0.113.50",
+      "username": "analyst",
+      "window_minutes": 10,
+      "recommended_action": "Validate whether the login was expected and correlate with account, endpoint and change records."
+    },
+    {
+      "rule_id": "SL-PRIV-001",
+      "severity": "MEDIUM",
+      "title": "Privileged command observed",
+      "event_reference": "line:7",
+      "username": "analyst",
+      "timestamp": "2026-12-13T10:04:00+05:30",
+      "recommended_action": "Validate the activity against approved administrative changes and investigate unexpected activity."
+    }
+  ],
+  "events": [
+    {
+      "schema_version": "2.0",
+      "event_id": null,
+      "timestamp": "2026-12-13T10:00:00+05:30",
+      "hostname": "labhost",
+      "operating_system": "linux",
+      "event_category": "authentication",
+      "event_type": "ssh_failed_login",
+      "username": "admin",
+      "source_ip": "203.0.113.50",
+      "process_name": "sshd",
+      "raw_event_reference": "line:1",
+      "severity": "MEDIUM",
+      "metadata": {
+        "source": "syslog",
+        "line_number": 1
+      }
+    },
+    {
+      "schema_version": "2.0",
+      "event_id": null,
+      "timestamp": "2026-12-13T10:00:12+05:30",
+      "hostname": "labhost",
+      "operating_system": "linux",
+      "event_category": "authentication",
+      "event_type": "ssh_failed_login",
+      "username": "admin",
+      "source_ip": "203.0.113.50",
+      "process_name": "sshd",
+      "raw_event_reference": "line:2",
+      "severity": "MEDIUM",
+      "metadata": {
+        "source": "syslog",
+        "line_number": 2
+      }
+    },
+    {
+      "schema_version": "2.0",
+      "event_id": null,
+      "timestamp": "2026-12-13T10:00:25+05:30",
+      "hostname": "labhost",
+      "operating_system": "linux",
+      "event_category": "authentication",
+      "event_type": "ssh_failed_login",
+      "username": "root",
+      "source_ip": "203.0.113.50",
+      "process_name": "sshd",
+      "raw_event_reference": "line:3",
+      "severity": "MEDIUM",
+      "metadata": {
+        "source": "syslog",
+        "line_number": 3
+      }
+    },
+    {
+      "schema_version": "2.0",
+      "event_id": null,
+      "timestamp": "2026-12-13T10:00:41+05:30",
+      "hostname": "labhost",
+      "operating_system": "linux",
+      "event_category": "authentication",
+      "event_type": "ssh_failed_login",
+      "username": "test",
+      "source_ip": "203.0.113.50",
+      "process_name": "sshd",
+      "raw_event_reference": "line:4",
+      "severity": "MEDIUM",
+      "metadata": {
+        "source": "syslog",
+        "line_number": 4
+      }
+    },
+    {
+      "schema_version": "2.0",
+      "event_id": null,
+      "timestamp": "2026-12-13T10:00:59+05:30",
+      "hostname": "labhost",
+      "operating_system": "linux",
+      "event_category": "authentication",
+      "event_type": "ssh_failed_login",
+      "username": "analyst",
+      "source_ip": "203.0.113.50",
+      "process_name": "sshd",
+      "raw_event_reference": "line:5",
+      "severity": "MEDIUM",
+      "metadata": {
+        "source": "syslog",
+        "line_number": 5
+      }
+    },
+    {
+      "schema_version": "2.0",
+      "event_id": null,
+      "timestamp": "2026-12-13T10:02:00+05:30",
+      "hostname": "labhost",
+      "operating_system": "linux",
+      "event_category": "authentication",
+      "event_type": "ssh_successful_login",
+      "username": "analyst",
+      "source_ip": "203.0.113.50",
+      "process_name": "sshd",
+      "raw_event_reference": "line:6",
+      "severity": "INFO",
+      "metadata": {
+        "source": "syslog",
+        "line_number": 6
+      }
+    },
+    {
+      "schema_version": "2.0",
+      "event_id": null,
+      "timestamp": "2026-12-13T10:04:00+05:30",
+      "hostname": "labhost",
+      "operating_system": "linux",
+      "event_category": "privilege",
+      "event_type": "sudo_command",
+      "username": "analyst",
+      "source_ip": null,
+      "process_name": "sudo",
+      "raw_event_reference": "line:7",
+      "severity": "INFO",
+      "metadata": {
+        "source": "syslog",
+        "line_number": 7,
+        "command": "/usr/bin/systemctl status ssh"
+      }
+    },
+    {
+      "schema_version": "2.0",
+      "event_id": null,
+      "timestamp": "2026-12-13T10:05:00+05:30",
+      "hostname": "labhost",
+      "operating_system": "linux",
+      "event_category": "authentication",
+      "event_type": "ssh_successful_login",
+      "username": "operator",
+      "source_ip": "198.51.100.22",
+      "process_name": "sshd",
+      "raw_event_reference": "line:8",
+      "severity": "INFO",
+      "metadata": {
+        "source": "syslog",
+        "line_number": 8
+      }
+    }
+  ],
+  "collector_errors": [],
+  "limitations": [
+    "Alerts are investigative leads, not proof of compromise.",
+    "Coverage depends on source audit configuration, retention, permissions and event completeness.",
+    "Windows process indicators require process-creation auditing and command-line inclusion.",
+    "This release performs no automated containment or remediation."
+  ]
+}

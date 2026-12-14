@@ -1,0 +1,233 @@
+{
+  "schema_version": "2.0",
+  "generated_at": "2026-12-14T11:06:00.232537+00:00",
+  "tool": "SentinelLite",
+  "version": "2.0.0",
+  "summary": {
+    "recognized_events": 9,
+    "alerts": 5,
+    "threshold": 5,
+    "window_minutes": 10
+  },
+  "alerts": [
+    {
+      "rule_id": "SL-AUTH-001",
+      "severity": "HIGH",
+      "title": "Repeated authentication failures from one source",
+      "source_ip": "198.51.100.20",
+      "observed_failures": 5,
+      "threshold": 5,
+      "window_minutes": 10,
+      "first_observed": "2026-12-14T10:00:00+00:00",
+      "last_observed": "2026-12-14T10:04:00+00:00",
+      "recommended_action": "Validate source, account and network context; review adjacent events. Do not block automatically."
+    },
+    {
+      "rule_id": "SL-AUTH-002",
+      "severity": "MEDIUM",
+      "title": "Successful authentication observed within the correlation window after failures",
+      "source_ip": "198.51.100.20",
+      "username": "administrator",
+      "window_minutes": 10,
+      "recommended_action": "Validate whether the login was expected and correlate with account, endpoint and change records."
+    },
+    {
+      "rule_id": "SL-USER-001",
+      "severity": "HIGH",
+      "title": "User account creation observed",
+      "event_reference": "windows-security:207",
+      "username": "lab-user",
+      "timestamp": "2026-12-14T10:06:00+00:00",
+      "recommended_action": "Validate the activity against approved administrative changes and investigate unexpected activity."
+    },
+    {
+      "rule_id": "SL-USER-002",
+      "severity": "HIGH",
+      "title": "Local security group membership addition observed",
+      "event_reference": "windows-security:208",
+      "username": null,
+      "timestamp": "2026-12-14T10:07:00+00:00",
+      "recommended_action": "Validate the activity against approved administrative changes and investigate unexpected activity."
+    },
+    {
+      "rule_id": "SL-LOG-001",
+      "severity": "HIGH",
+      "title": "Security audit log cleared",
+      "event_reference": "windows-security:209",
+      "username": null,
+      "timestamp": "2026-12-14T10:08:00+00:00",
+      "recommended_action": "Validate the activity against approved administrative changes and investigate unexpected activity."
+    }
+  ],
+  "events": [
+    {
+      "schema_version": "2.0",
+      "event_id": "4625",
+      "timestamp": "2026-12-14T10:00:00+00:00",
+      "hostname": "WIN-LAB",
+      "operating_system": "windows",
+      "event_category": "authentication",
+      "event_type": "logon_failure",
+      "username": "administrator",
+      "source_ip": "198.51.100.20",
+      "process_name": null,
+      "raw_event_reference": "windows-security:201",
+      "severity": "MEDIUM",
+      "metadata": {
+        "record_id": 201,
+        "message": "Account Name: administrator\nSource Network Address: 198.51.100.20"
+      }
+    },
+    {
+      "schema_version": "2.0",
+      "event_id": "4625",
+      "timestamp": "2026-12-14T10:01:00+00:00",
+      "hostname": "WIN-LAB",
+      "operating_system": "windows",
+      "event_category": "authentication",
+      "event_type": "logon_failure",
+      "username": "administrator",
+      "source_ip": "198.51.100.20",
+      "process_name": null,
+      "raw_event_reference": "windows-security:202",
+      "severity": "MEDIUM",
+      "metadata": {
+        "record_id": 202,
+        "message": "Account Name: administrator\nSource Network Address: 198.51.100.20"
+      }
+    },
+    {
+      "schema_version": "2.0",
+      "event_id": "4625",
+      "timestamp": "2026-12-14T10:02:00+00:00",
+      "hostname": "WIN-LAB",
+      "operating_system": "windows",
+      "event_category": "authentication",
+      "event_type": "logon_failure",
+      "username": "administrator",
+      "source_ip": "198.51.100.20",
+      "process_name": null,
+      "raw_event_reference": "windows-security:203",
+      "severity": "MEDIUM",
+      "metadata": {
+        "record_id": 203,
+        "message": "Account Name: administrator\nSource Network Address: 198.51.100.20"
+      }
+    },
+    {
+      "schema_version": "2.0",
+      "event_id": "4625",
+      "timestamp": "2026-12-14T10:03:00+00:00",
+      "hostname": "WIN-LAB",
+      "operating_system": "windows",
+      "event_category": "authentication",
+      "event_type": "logon_failure",
+      "username": "administrator",
+      "source_ip": "198.51.100.20",
+      "process_name": null,
+      "raw_event_reference": "windows-security:204",
+      "severity": "MEDIUM",
+      "metadata": {
+        "record_id": 204,
+        "message": "Account Name: administrator\nSource Network Address: 198.51.100.20"
+      }
+    },
+    {
+      "schema_version": "2.0",
+      "event_id": "4625",
+      "timestamp": "2026-12-14T10:04:00+00:00",
+      "hostname": "WIN-LAB",
+      "operating_system": "windows",
+      "event_category": "authentication",
+      "event_type": "logon_failure",
+      "username": "administrator",
+      "source_ip": "198.51.100.20",
+      "process_name": null,
+      "raw_event_reference": "windows-security:205",
+      "severity": "MEDIUM",
+      "metadata": {
+        "record_id": 205,
+        "message": "Account Name: administrator\nSource Network Address: 198.51.100.20"
+      }
+    },
+    {
+      "schema_version": "2.0",
+      "event_id": "4624",
+      "timestamp": "2026-12-14T10:05:00+00:00",
+      "hostname": "WIN-LAB",
+      "operating_system": "windows",
+      "event_category": "authentication",
+      "event_type": "logon_success",
+      "username": "administrator",
+      "source_ip": "198.51.100.20",
+      "process_name": null,
+      "raw_event_reference": "windows-security:206",
+      "severity": "INFO",
+      "metadata": {
+        "record_id": 206,
+        "message": "Account Name: administrator\nSource Network Address: 198.51.100.20"
+      }
+    },
+    {
+      "schema_version": "2.0",
+      "event_id": "4720",
+      "timestamp": "2026-12-14T10:06:00+00:00",
+      "hostname": "WIN-LAB",
+      "operating_system": "windows",
+      "event_category": "account",
+      "event_type": "user_created",
+      "username": "lab-user",
+      "source_ip": null,
+      "process_name": null,
+      "raw_event_reference": "windows-security:207",
+      "severity": "HIGH",
+      "metadata": {
+        "record_id": 207,
+        "message": "New Account Name: lab-user"
+      }
+    },
+    {
+      "schema_version": "2.0",
+      "event_id": "4732",
+      "timestamp": "2026-12-14T10:07:00+00:00",
+      "hostname": "WIN-LAB",
+      "operating_system": "windows",
+      "event_category": "privilege",
+      "event_type": "local_group_member_added",
+      "username": null,
+      "source_ip": null,
+      "process_name": null,
+      "raw_event_reference": "windows-security:208",
+      "severity": "HIGH",
+      "metadata": {
+        "record_id": 208,
+        "message": "Member added to a security-enabled local group"
+      }
+    },
+    {
+      "schema_version": "2.0",
+      "event_id": "1102",
+      "timestamp": "2026-12-14T10:08:00+00:00",
+      "hostname": "WIN-LAB",
+      "operating_system": "windows",
+      "event_category": "audit",
+      "event_type": "security_log_cleared",
+      "username": null,
+      "source_ip": null,
+      "process_name": null,
+      "raw_event_reference": "windows-security:209",
+      "severity": "HIGH",
+      "metadata": {
+        "record_id": 209,
+        "message": "The audit log was cleared"
+      }
+    }
+  ],
+  "collector_errors": [],
+  "limitations": [
+    "Alerts are investigative leads, not proof of compromise.",
+    "Coverage depends on source audit configuration, retention, permissions and event completeness.",
+    "Windows process indicators require process-creation auditing and command-line inclusion.",
+    "This release performs no automated containment or remediation."
+  ]
+}

@@ -1,40 +1,40 @@
-# SentinelLite Architecture
-
-## Purpose
-An offline pipeline for parsing selected Linux authentication records, normalizing events, applying simple detection logic, and exporting findings for analyst review.
+# SentinelLite 2.0 Architecture
 
 ## Components
-1. **Input:** authorized syslog-style authentication log.
-2. **Parser:** extracts timestamp, host, event type, username, and source IP where available.
-3. **Normalizer:** represents records as consistent Python dictionaries.
-4. **Detection engine:** applies threshold and cross-event correlation rules.
-5. **Reporter:** writes JSON summary, events, alerts, and limitations.
-6. **Analyst:** validates findings and records a disposition.
+1. Platform detection and TOML configuration.
+2. Linux auth-file collector and Windows PowerShell Event Log collector.
+3. Platform parsers and common event schema.
+4. Shared time-window-aware detection engine.
+5. JSON report serializer and CLI.
+6. Optional Linux file monitor with offset checkpoint.
 
 ## Data flow
 ```mermaid
-flowchart LR
-    A[Log file] --> B[Parser]
-    B --> C[Normalized events]
-    C --> D[Rule engine]
-    D --> E[Alert objects]
-    C --> F[Event context]
-    E --> G[JSON serializer]
-    F --> G
-    G --> H[Analyst review]
+flowchart TD
+ A[Linux auth log] --> B[Linux collector/parser]
+ W[Windows Security Event Log] --> X[PowerShell Get-WinEvent collector]
+ J[Exported JSON or syslog] --> P[Offline input adapter]
+ B --> N[Common normalized event schema]
+ X --> N
+ P --> N
+ N --> D[Detection and time-window correlation]
+ D --> R[JSON report]
+ R --> H[Human analyst validation]
 ```
 
-## Trust boundaries
-- The log file is untrusted input. It may be malformed or contain attacker-controlled strings.
-- Parsing is data-only. Parsed fields are never passed to a shell or executed.
-- The report directory is local output. Access should be limited to the owner.
-- Git is for source history; generated reports are ignored to reduce accidental disclosure.
+## Event contract
+Every normalized event carries schema_version, event_id, timestamp, hostname, operating_system, event_category, event_type, username, source_ip, process_name, raw_event_reference, severity and metadata. Unavailable fields remain null. Platform-specific values belong in metadata.
 
-## Failure handling
-- Missing input or insufficient permissions: exit with an error; do not weaken system permissions.
-- Malformed/unrecognized records: ignore safely.
-- Output failure: return non-zero exit status.
-- Threshold below two: reject configuration.
+## Trust boundaries
+- Input logs are untrusted and may be malformed or attacker-controlled.
+- Parsers treat content as data only; no event string is executed.
+- The collector does not modify audit policies, permissions or endpoint configuration.
+- Reports may contain sensitive operational details and should be access-restricted.
+
+## Current operating modes
+- Offline: analyze Linux syslog text or Windows exported JSON.
+- One-shot: read supported local auth sources or Windows Security Event Log.
+- Live: Linux file polling with a byte-offset checkpoint and basic inode/truncation handling. Windows live subscriptions are not yet implemented.
 
 ## Design constraints
-No network listener, daemon, privileged actions, firewall integration, automated account changes, or third-party dependencies are included.
+No agent service, network listener, automatic blocking, account changes, persistence mechanism, external threat-intelligence lookup or telemetry upload.

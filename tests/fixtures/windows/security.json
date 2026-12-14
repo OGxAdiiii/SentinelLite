@@ -1,0 +1,8 @@
+[
+  {"Id":4625,"TimeCreated":"2026-12-14T10:00:00+00:00","MachineName":"WIN-LAB","RecordId":101,"Message":"Account Name: administrator\nSource Network Address: 198.51.100.20"},
+  {"Id":4625,"TimeCreated":"2026-12-14T10:01:00+00:00","MachineName":"WIN-LAB","RecordId":102,"Message":"Account Name: administrator\nSource Network Address: 198.51.100.20"},
+  {"Id":4624,"TimeCreated":"2026-12-14T10:02:00+00:00","MachineName":"WIN-LAB","RecordId":103,"Message":"Account Name: administrator\nSource Network Address: 198.51.100.20"},
+  {"Id":4720,"TimeCreated":"2026-12-14T10:03:00+00:00","MachineName":"WIN-LAB","RecordId":104,"Message":"New Account Name: lab-user"},
+  {"Id":4732,"TimeCreated":"2026-12-14T10:04:00+00:00","MachineName":"WIN-LAB","RecordId":105,"Message":"Member added to a security-enabled local group"},
+  {"Id":1102,"TimeCreated":"2026-12-14T10:05:00+00:00","MachineName":"WIN-LAB","RecordId":106,"Message":"The audit log was cleared"}
+]

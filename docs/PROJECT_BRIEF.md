@@ -1,122 +1,51 @@
-# SentinelLite — Project Brief and Demonstration Guide
+# SentinelLite 2.0 — Project Brief
 
 ## Executive summary
-SentinelLite is a local, read-only Linux authentication-log analysis prototype. It demonstrates a compact SOC workflow: ingest authorized logs, normalize security events, apply documented detection rules, generate structured alerts, and hand findings to a human analyst for validation.
+SentinelLite 2.0 is an educational cross-platform endpoint security log analysis application. It collects selected Linux authentication records or Windows Security Event Log events, normalizes them into a shared schema, applies transparent detection rules, and produces local reports for human review.
 
-## Purpose and problem statement
-Authentication logs are a useful source of evidence during investigations. Repeated failed logins and a successful login following failures can justify further review. SentinelLite automates basic pattern recognition so an analyst can spend less time manually searching raw text.
+## Problem statement
+SOC analysts need to ingest endpoint telemetry, recognize suspicious patterns, validate context and document findings. SentinelLite demonstrates this workflow with small, explainable rules and synthetic fixtures.
 
-## Intended users and job relevance
-- SOC Analyst L1: alert triage, event interpretation, escalation notes.
-- Junior Security Analyst: log analysis, detection logic, false-positive awareness.
-- Blue Team Intern: Python automation, Linux authentication, structured reporting.
-- Incident Response Intern: evidence handling and basic case documentation.
+## Intended roles
+- SOC Analyst L1: authentication event triage and alert validation.
+- Junior Security Analyst: log normalization, rule testing and reporting.
+- Blue Team Intern: Python automation and endpoint telemetry fundamentals.
 
-This project is evidence of learning and implementation, not a job guarantee or substitute for operational experience.
+The project demonstrates learning and implementation; it is not a job guarantee or substitute for production experience.
 
-## Technology used
+## Technology
 | Technology | Role |
 |---|---|
-| Linux Mint | Host and authentication-log environment |
-| Python 3.12 standard library | Parsing, detection, JSON output |
-| Regular expressions | Syslog and event extraction |
-| JSON | Portable alert/report format |
-| unittest | Regression tests |
-| Git | Local change history and rollback |
-| Markdown + Mermaid | Technical documentation and flow diagrams |
+| Python 3.11+ | Application and shared analysis engine |
+| Linux syslog | SSH, PAM and sudo source data |
+| PowerShell Get-WinEvent | Windows Security Event Log collection |
+| JSON | Exported Windows fixtures and reports |
+| TOML | Configuration using Python standard library |
+| unittest / pytest | Automated tests |
+| Git | Source history |
+| Markdown / Mermaid | Architecture and security documentation |
 
-No database, paid service, cloud account, or external Python dependency is required.
+## Workflow
+1. Read an authorized local event source or supplied export.
+2. Parse platform-specific records.
+3. Normalize available fields into a shared schema.
+4. Evaluate thresholds and time-window correlations.
+5. Generate rule-based alerts with context and recommended investigation.
+6. Produce a local JSON report for analyst validation.
 
-## How it works
-1. Operator supplies an authorized syslog-style authentication log.
-2. Parser extracts supported SSH, PAM, and sudo records.
-3. Events are normalized with timestamp, host, type, and available context.
-4. Detection rules evaluate repeated authentication failures and successful authentication later in the file.
-5. A JSON report records events, alert severity, rule IDs, ATT&CK reference, and recommended analyst validation.
-6. Analyst validates context and documents a disposition.
+## Detection coverage
+SL-AUTH-001 repeated authentication failures; SL-AUTH-002 successful authentication after repeated failures; SL-PRIV-001 privileged activity; SL-USER-001 account creation; SL-USER-002 privileged group addition; SL-PROC-001 selected process command indicators; SL-SERVICE-001 service installation; SL-LOG-001 Security audit log cleared.
 
-## Architecture
-```mermaid
-flowchart TD
-    A[Authorized Linux authentication log] --> B[Read-only input]
-    B --> C[Syslog parser]
-    C --> D[Normalized events]
-    D --> E[Detection engine]
-    E --> F{Detection rule matched?}
-    F -->|Yes| G[Alert with severity and context]
-    F -->|No| H[Event retained]
-    G --> I[JSON report]
-    H --> I
-    I --> J[Human analyst validation]
-    J --> K[Case notes and escalation decision]
-```
+## Safe scope
+Read-only collection. No automatic blocking, account changes, service modifications, firewall changes, credential collection, audit-policy changes or network transmission. Alerts are investigative leads, not proof of compromise.
 
-## Detection flow
-```mermaid
-flowchart TD
-    A[Read log line] --> B{Recognized event?}
-    B -->|No| C[Ignore unsupported line]
-    B -->|Yes| D[Normalize event]
-    D --> E{Failed authentication?}
-    E -->|Yes| F[Group by source IP]
-    E -->|No| G{Successful SSH or sudo?}
-    F --> H{Failure count reaches threshold?}
-    H -->|Yes| I[SL-SSH-001 HIGH]
-    H -->|No| J[Keep event context]
-    G -->|Successful SSH| K[Check earlier failures from same IP]
-    G -->|sudo| L[Record command context]
-    K -->|Found| M[SL-SSH-002 MEDIUM]
-    K -->|Not found| J
-    I --> N[Write JSON report]
-    M --> N
-    L --> N
-    J --> N
-```
+## Current limitations
+Windows live monitoring, journald-native collection, durable rolling state across monitor restarts, deduplication, robust localized Windows XML parsing and real Windows integration tests remain future work. See docs/LIMITATIONS.md.
 
-## Detection rules
-| ID | Trigger | Severity | ATT&CK |
-|---|---|---|---|
-| SL-SSH-001 | Configurable count of failed SSH/PAM events from one source IP | High | T1110 |
-| SL-SSH-002 | Successful SSH login appears later in file than failures from same IP | Medium | T1110 |
-
-The current threshold is applied across the supplied file, not a rolling time window. File order is used for event sequence. These are intentional documented prototype limitations.
-
-## Demo commands
-From `~/Projects/SentinelLite`:
+## Demonstration
 ```bash
-python3 -m unittest discover -s tests -v
-python3 src/sentinel.py --log-file samples/auth.log --threshold 5 --output reports/demo-report.json
-python3 -m json.tool reports/demo-report.json | less
+PYTHONPATH=src python -m sentinel status
+PYTHONPATH=src python -m sentinel analyze --input samples/auth.log --output /tmp/linux-report.json
+PYTHONPATH=src python -m sentinel analyze --input samples/windows/security.json --output /tmp/windows-report.json
+PYTHONPATH=src python -m unittest discover -s tests -v
 ```
-
-## Demonstration result
-The synthetic sample is designed to produce:
-- 8 recognized events: 5 failed SSH logins, 2 successful SSH logins, and 1 sudo command record.
-- 2 alerts: one High repeated-authentication-failure alert and one Medium successful-login-after-failures alert.
-- No automated containment or system changes.
-
-## Security, privacy, and safe use
-- Input logs are opened read-only.
-- No shell commands are executed from log content.
-- No firewall, account, or service settings are changed.
-- Use only logs from systems you own or are authorized to assess.
-- Never publish real logs or reports. They can expose usernames, IP addresses, hostnames, and operational metadata.
-- Synthetic sample addresses use documentation-only IPv4 ranges.
-
-## Framework alignment
-The design is informed by NIST CSF 2.0, CIS Controls v8.1 Control 8 (Audit Log Management), and MITRE ATT&CK T1110 (Brute Force). This is a narrow educational mapping, not a compliance claim or certification.
-
-## Limitations and next development steps
-- Add time-window correlation and event deduplication.
-- Add journald export support.
-- Add parser fixtures for different Linux distributions and log formats.
-- Add evidence hashing and analyst case notes.
-- Add a dashboard only after rule quality and usability are tested.
-
-## Portfolio evidence checklist
-- [ ] Run and capture all unit tests.
-- [ ] Demonstrate sample analysis and explain both alerts.
-- [ ] Explain why alerts require human validation.
-- [ ] Show the architecture and threat model.
-- [ ] Explain false positives, false negatives, and current limitations.
-- [ ] Review Git history and staged files before any public push.

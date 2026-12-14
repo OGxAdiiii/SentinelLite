@@ -1,0 +1,6 @@
+# SentinelLite 2.0 settings. TOML is parsed with Python's standard library.
+threshold = 5
+window_minutes = 10
+monitor_interval_seconds = 5
+linux_log_path = "" # Empty means auto-discover auth.log and secure
+report_path = "reports/sentinel-report.json"
