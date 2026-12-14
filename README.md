@@ -18,7 +18,77 @@ SentinelLite is a read-only Python application for collecting or analyzing selec
 - Linux file monitor with offset checkpoint, truncation/rotation detection and graceful Ctrl+C.
 - Standard-library runtime; pytest is an optional development dependency.
 
-## Quick start (Linux Mint / Ubuntu)
+## Quick installation
+
+SentinelLite requires **Python 3.11 or newer** and Git. Its runtime has no third-party Python dependencies. The commands below install the project into an isolated virtual environment; they do not install it system-wide.
+
+### Linux (Linux Mint / Ubuntu)
+
+```bash
+# Install prerequisites (if they are not already installed)
+sudo apt update
+sudo apt install -y git python3 python3-venv python3-pip
+
+# Download the project and enter its directory
+git clone https://github.com/OGxAdiiii/SentinelLite.git
+cd SentinelLite
+
+# Create and activate an isolated environment
+python3 -m venv .venv
+source .venv/bin/activate
+
+# Install SentinelLite from the checked-out source
+python -m pip install --upgrade pip
+python -m pip install -e .
+
+# Confirm that the command is available
+sentinel --help
+sentinel status
+```
+
+### Windows (PowerShell)
+
+Install Git and Python 3.11+ first. During Python setup, enable the option to add Python to PATH. Then run:
+
+```powershell
+git clone https://github.com/OGxAdiiii/SentinelLite.git
+Set-Location SentinelLite
+
+# Create an isolated environment
+py -3 -m venv .venv
+
+# Install using the environment's Python (activation is not required)
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -e .
+
+# Confirm that the command is available
+.\.venv\Scripts\sentinel.exe --help
+.\.venv\Scripts\sentinel.exe status
+```
+
+### Run a safe sample analysis
+
+Start with the included synthetic fixtures. These examples do not read or change the user's real system logs.
+
+Linux (from the repository root, with the virtual environment active):
+
+```bash
+sentinel rules list
+sentinel analyze --input samples/auth.log --output /tmp/sentinel-linux.json
+sentinel report --input /tmp/sentinel-linux.json
+```
+
+Windows (PowerShell, from the repository root):
+
+```powershell
+.\.venv\Scripts\sentinel.exe rules list
+.\.venv\Scripts\sentinel.exe analyze --input samples/windows/security.json --output "$env:TEMP\sentinel-windows.json"
+.\.venv\Scripts\sentinel.exe report --input "$env:TEMP\sentinel-windows.json"
+```
+
+To leave the Linux virtual environment, run `deactivate`. To update an existing clone later, run `git pull` from the repository directory and repeat `python -m pip install -e .` (Linux) or the equivalent `.venv` Python command (Windows).
+
+## Quick start (run from source without installing)
 From the repository root:
 ```bash
 PYTHONPATH=src python3 -m sentinel status
